@@ -22,7 +22,7 @@ final class ServerController
     {
         $this->authorize($request, $server);
 
-        $ranges = EggPorts::byEgg();
+        $ranges = $this->panel->isServerCreatorOwned($server) ? [] : EggPorts::byEgg();
         $port = $this->panel->primaryPort($server);
 
         return new JsonResponse([
@@ -52,7 +52,7 @@ final class ServerController
         abort_unless($this->panel->isStopped($server), 409, 'Stop the server before changing its egg.');
         abort_if($data['reinstall'] && ! $request->user()?->can('settings.reinstall', $server), 403, 'You do not have permission to reinstall this server.');
 
-        $ranges = EggPorts::rangesFor($egg->id);
+        $ranges = $this->panel->isServerCreatorOwned($server) ? [] : EggPorts::rangesFor($egg->id);
         $before = $this->panel->address($server);
 
         if (! Ports::allows($ranges, $this->panel->primaryPort($server))) {

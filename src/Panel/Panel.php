@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EggChanger\Panel;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Pterodactyl\Contracts\Servers\ChangesServerEgg;
 use Pterodactyl\Contracts\Servers\ReinstallsServers;
 use Pterodactyl\Contracts\Servers\UpdatesServerBuild;
@@ -84,5 +86,11 @@ final readonly class Panel
         Activity::event('server:allocation.primary')->subject($server, $allocation)->property(['allocation' => $allocation->toString(), 'via' => 'egg-changer'])->log();
 
         return $server;
+    }
+
+    public function isServerCreatorOwned(Server $server): bool
+    {
+        return Schema::hasTable('ext_server_creator_servers')
+            && DB::table('ext_server_creator_servers')->where('server_id', $server->id)->exists();
     }
 }
